@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Summa prova",
+  "mainBinaryName": "Summa prova",
+  "identifier": "com.gestorfinances.summa.prova",
+  "app": {
+    "windows": [{ "title": "Summa prova", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 560, "decorations": false, "visible": false, "create": false }]
+  },
+  "bundle": {
+    "resources": { "../../.preview_tmp/summa-invented.db": "demo.db" },
+    "windows": { "nsis": { "installerHooks": null } }
+  }
+}

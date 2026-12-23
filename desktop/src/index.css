@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader/wght.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-row-hover: var(--row-hover);
+    --color-row-selected: var(--row-selected);
+    /* The days between the two ends of a period. */
+    --color-range: color-mix(in oklab, var(--ring) 28%, var(--popover));
+    --color-income: var(--income);
+    --color-expense: var(--expense);
+    --color-shared: var(--shared);
+    --color-debt: var(--debt);
+    --color-transfer: var(--transfer);
+    --color-settlement: var(--settlement);
+    --color-refund: var(--refund);
+    --color-alert: var(--alert);
+
+    --font-heading: var(--font-sans);
+    /* Only for the app's own name, as in the phone's titles. */
+    --font-brand: 'Newsreader Variable', Georgia, serif;
+    --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #ffffff;
+    --foreground: #14201a;
+    --card: #ffffff;
+    --card-foreground: #14201a;
+    --popover: #ffffff;
+    --popover-foreground: #14201a;
+    --primary: #063e29;
+    --primary-foreground: #ffffff;
+    --secondary: #edf1ec;
+    --secondary-foreground: #14201a;
+    --muted: #f5f7f4;
+    --muted-foreground: #59665f;
+    --accent: #ebf0ea;
+    --accent-foreground: #14201a;
+    --destructive: #a33b34;
+    --border: #e2e7e1;
+    --input: #ced6cf;
+    --ring: #3f7a5e;
+    --radius: 0.5rem;
+    /* In order: a figure by itself, what it is compared with, income, spending, what has no colour. */
+    --chart-1: var(--ring);
+    --chart-2: #c9d2cb;
+    --chart-3: #22744a;
+    --chart-4: #c4854a;
+    --chart-5: var(--muted-foreground);
+    --sidebar: #0b3b29;
+    --sidebar-foreground: #bfd2c6;
+    --sidebar-primary: #bbd3b2;
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: #1b4e3a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1b4e3a;
+    --sidebar-ring: var(--ring);
+    --row-hover: #f7f9f6;
+    --row-selected: #e3efe8;
+    --income: #28754a;
+    /* Spending as a kind of movement, in its form. A figure spent is plain text. */
+    --expense: #9a5a26;
+    --shared: #735a7a;
+    --debt: #9c4a40;
+    --transfer: #566470;
+    --settlement: #7a5a1e;
+    --refund: #1f7273;
+    --alert: #86601f;
+}
+
+.dark {
+    --background: #161917;
+    --foreground: #e9edea;
+    --card: #1a1e1c;
+    --card-foreground: #e9edea;
+    --popover: #202522;
+    --popover-foreground: #e9edea;
+    --primary: #2c7651;
+    --primary-foreground: #ffffff;
+    --secondary: #252a27;
+    --secondary-foreground: #e9edea;
+    --muted: #1c201e;
+    --muted-foreground: #a0aba4;
+    --accent: #282e2a;
+    --accent-foreground: #e9edea;
+    --destructive: #e8a093;
+    --border: #2a302c;
+    --input: #3b433e;
+    --ring: #5fa581;
+    /* In order: a figure by itself, what it is compared with, income, spending, what has no colour. */
+    --chart-1: var(--ring);
+    --chart-2: #46514a;
+    --chart-3: #2f8056;
+    --chart-4: #cc8a50;
+    --chart-5: var(--muted-foreground);
+    --sidebar: #0a2219;
+    --sidebar-foreground: #a9bfb2;
+    --sidebar-primary: #bbd3b2;
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: #16392b;
+    --sidebar-accent-foreground: #eaf3ed;
+    --sidebar-border: #16392b;
+    --sidebar-ring: var(--ring);
+    --row-hover: #1b1f1d;
+    --row-selected: #1d3226;
+    --income: #83cb9c;
+    --expense: #e0a473;
+    --shared: #c6abd3;
+    --debt: #e8a093;
+    --transfer: #a9b6be;
+    --settlement: #ddb66e;
+    --refund: #76c6c1;
+    --alert: #e6bc66;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+  html, body, #root { height: 100%; }
+  /* An app, not a page: its text is selected only in its fields. */
+  body { overflow: hidden; user-select: none; font-size: 13px; font-feature-settings: 'cv11'; }
+  input, textarea { user-select: text; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 28%, transparent) transparent; }
+}
+
+/* A dialog's shade starts below the top of the window, so that it can still be moved and closed: this darkens the top, and lets the pointer through. */
+body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 50; height: 2.5rem; background: rgb(0 0 0 / .25); opacity: 0; transition: opacity 100ms; pointer-events: none; }
+body:has([data-slot$=dialog-overlay][data-state=open])::before { opacity: 1; }
+
+/* Folding the menu (`glide` in the sidebar): the page and the menu slide as pictures, cut at their new edge and never stretched. */
+[data-slot=sidebar-inset] { view-transition-name: page; }
+[data-slot=sidebar-container] { view-transition-name: menu; }
+:root:active-view-transition [data-slot^=sidebar-] { transition: none !important; }
+::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+::view-transition-group(page), ::view-transition-group(menu) { overflow: clip; }
+::view-transition-old(*), ::view-transition-new(*) { width: auto; height: 100%; object-fit: none; object-position: left top; animation-duration: 120ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
