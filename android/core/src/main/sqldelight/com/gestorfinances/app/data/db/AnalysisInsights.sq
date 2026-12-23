@@ -1,0 +1,100 @@
+-- Readings of the canonical views for Anàlisi and the desktop ledger. Not part of the shared
+-- contract: they only group canonical figures the shared queries already define.
+
+-- The owner's canonical expense over [from_date, to_date), split by how it came about: from a
+-- recurring item (its refunds too), marked as a one-off, or ordinary variable spending.
+analysisSpendingByKind:
+SELECT
+    CASE
+        WHEN recorded.template_id IS NOT NULL OR refunded_expense.template_id IS NOT NULL THEN 'recurring'
+        WHEN actual.is_one_time = 1 THEN 'one_off'
+        ELSE 'variable'
+    END AS kind,
+    COALESCE(SUM(actual.amount_cents), 0) AS expense_cents
+FROM v_actual_expense AS actual
+JOIN movements AS recorded
+    ON recorded.id = actual.source_id
+LEFT JOIN movements AS refunded_expense
+    ON refunded_expense.id = recorded.refunds_expense_id
+WHERE actual.date >= :from_date
+  AND actual.date < :to_date
+  AND (:account_id IS NULL OR recorded.account_id = :account_id)
+GROUP BY kind;
+
+-- What each movement comes to for the owner, with an expense's refunds taken off it, so that any
+-- choice of movements can be added up. What is neither income nor expense has no row.
+analysisActualByMovement:
+SELECT
+    COALESCE(recorded.refunds_expense_id, actual.source_id) AS movement_id,
+    MIN(actual.date) AS date,
+    COALESCE(SUM(actual.income_cents), 0) AS income_cents,
+    COALESCE(SUM(actual.expense_cents), 0) AS expense_cents
+FROM (
+    SELECT source_id, date, amount_cents AS income_cents, 0 AS expense_cents FROM v_actual_income
+    UNION ALL
+    SELECT source_id, date, 0 AS income_cents, amount_cents AS expense_cents FROM v_actual_expense
+) AS actual
+JOIN movements AS recorded
+    ON recorded.id = actual.source_id
+GROUP BY movement_id;
+
+-- Every canonical expense and income by itself, with what tells it apart: the movement it belongs to
+-- (a refund's is its expense), its live category and trip, the recurring item it is a payment of,
+-- and how it came about. Everything a page adds up from these agrees with the queries above.
+analysisActualRows:
+SELECT
+    COALESCE(recorded.refunds_expense_id, actual.source_id) AS movement_id,
+    actual.date AS date,
+    category.id AS category_id,
+    trip.id AS trip_id,
+    COALESCE(recorded.template_id, refunded_expense.template_id) AS template_id,
+    CASE
+        WHEN recorded.template_id IS NOT NULL OR refunded_expense.template_id IS NOT NULL THEN 'recurring'
+        WHEN trip.id IS NOT NULL THEN 'trip'
+        WHEN actual.is_one_time = 1 THEN 'one_off'
+        ELSE 'variable'
+    END AS kind,
+    actual.income_cents AS income_cents,
+    actual.expense_cents AS expense_cents
+FROM (
+    SELECT source_id, date, category_id, trip_id, 0 AS is_one_time, amount_cents AS income_cents, 0 AS expense_cents FROM v_actual_income
+    UNION ALL
+    SELECT source_id, date, category_id, trip_id, is_one_time, 0 AS income_cents, amount_cents AS expense_cents FROM v_actual_expense
+) AS actual
+JOIN movements AS recorded
+    ON recorded.id = actual.source_id
+LEFT JOIN movements AS refunded_expense
+    ON refunded_expense.id = recorded.refunds_expense_id
+LEFT JOIN categories AS category
+    ON category.id = actual.category_id
+   AND category.archived_at IS NULL
+LEFT JOIN trips AS trip
+    ON trip.id = actual.trip_id
+   AND trip.archived_at IS NULL
+WHERE :account_id IS NULL OR recorded.account_id = :account_id;
+
+-- The owner's net worth at the end of :as_of: each live account's balance then (today's less
+-- the flow dated after it), at the owner's share of it, rounded as v_account_value rounds.
+-- One account alone when :account_id is set.
+analysisNetWorthAt:
+SELECT COALESCE(SUM(
+    CASE
+        WHEN balance_cents < 0 THEN -(((-balance_cents) * ownership_basis_points + 5000) / 10000)
+        ELSE (balance_cents * ownership_basis_points + 5000) / 10000
+    END
+), 0) AS net_worth_cents
+FROM (
+    SELECT
+        value.owner_ownership_basis_points AS ownership_basis_points,
+        value.physical_balance_cents - COALESCE((
+            SELECT SUM(flow.delta_cents)
+            FROM v_account_flow AS flow
+            WHERE flow.account_id = value.account_id
+              AND flow.date > :as_of
+        ), 0) AS balance_cents
+    FROM v_account_value AS value
+    JOIN accounts AS account
+        ON account.id = value.account_id
+       AND account.archived_at IS NULL
+    WHERE :account_id IS NULL OR value.account_id = :account_id
+);
